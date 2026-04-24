@@ -1,0 +1,126 @@
+# =============================================================================
+# Orchestrator Training Configuration - FSDP on 4x H200 (140GB each)
+# =============================================================================
+# Train Orchestrator using FSDP (Fully Sharded Data Parallel) for
+# memory-efficient training across 2 GPUs.
+#
+# H200 (140GB) has 1.75x more VRAM than H100 (80GB), allowing:
+#   - 2x larger batch size (32 → 64)
+#   - 2x larger mini-batch size (4 → 8)
+#   - 2x longer max sequence length (4096 → 8192)
+#
+# Usage:
+#   CUDA_VISIBLE_DEVICES=2,3 torchrun --nproc_per_node=2 \
+#     scripts/train_orchestrator_from_rollouts.py --config config/train_orchestrator_config_fsdp_h200.yaml
+# =============================================================================
+
+# =============================================================================
+# FSDP Configuration
+# =============================================================================
+use_fsdp: true
+
+# Sharding strategy: FULL_SHARD (maximum memory savings)
+sharding_strategy: FULL_SHARD
+
+# Backward prefetch strategy
+backward_prefetch: BACKWARD_PRE
+
+# CPU offload (not needed for H200 140GB)
+cpu_offload: false
+
+# =============================================================================
+# Rollouts Configuration
+# =============================================================================
+rollouts_path: /nfs/turbo/umms-drjieliu1/usr/rickyhan/rllm/examples/PanKLLM_RL_post-training/outputs/stage1_ddp/rollouts_collect_base_model.jsonl
+
+# Filtering options
+min_reward: 0.1
+
+# Balanced sampling
+use_balanced_sampling: true
+
+# =============================================================================
+# Prompt Configuration
+# =============================================================================
+rebuild_prompts: false
+schema_path: /nfs/turbo/umms-drjieliu1/usr/rickyhan/rllm/examples/PanKLLM_RL_post-training/legacy/PankBaseAgent/text_to_cypher/data/input/kg_schema.json
+
+# =============================================================================
+# Model Configuration
+# =============================================================================
+orchestrator_model_path: /nfs/turbo/umms-drjieliu1/usr/rickyhan/rllm/examples/PanKLLM_RL_post-training/models/qwen2.5-14b
+
+# LoRA configuration
+lora_rank: 128
+lora_alpha: 256
+lora_dropout: 0.05
+
+# =============================================================================
+# Output Configuration
+# =============================================================================
+checkpoint_dir: /nfs/turbo/umms-drjieliu1/usr/rickyhan/rllm/examples/PanKLLM_RL_post-training/outputs/orchestrator_trained
+log_dir: /nfs/turbo/umms-drjieliu1/usr/rickyhan/rllm/examples/PanKLLM_RL_post-training/outputs/orchestrator_trained/logs
+
+# =============================================================================
+# Training Configuration (H200 140GB - Higher throughput than H100)
+# =============================================================================
+num_epochs: 10
+
+# Full batch size for GRPO (H200 allows 2x larger → better advantage estimates)
+batch_size: 64
+
+# Mini-batch size for forward passes (H200 can handle 2x larger mini-batches)
+mini_batch_size: 8
+
+learning_rate: 5.0e-6
+weight_decay: 0.01
+max_grad_norm: 1.0
+warmup_steps: 50
+save_frequency: 1
+
+# =============================================================================
+# Orchestrator Role Configuration
+# =============================================================================
+# Train question generation role
+train_qgen: true
+qgen_weight: 0.7
+
+# Train answer synthesis role
+train_synth: true
+synth_weight: 0.3
+
+# =============================================================================
+# PPO/GRPO Configuration
+# =============================================================================
+clip_ratio: 0.2
+entropy_coeff: 0.01
+use_kl_penalty: false
+kl_coeff: 0.1
+grpo_baseline: mean
+normalize_advantages: true
+ppo_epochs: 1
+
+# =============================================================================
+# Precision and Memory (H200 140GB - No constraints)
+# =============================================================================
+use_bf16: true
+gradient_checkpointing: true
+
+# No activation offloading needed for H200
+activation_offloading: false
+
+# Extended sequence length for H200
+max_length: 8192
+
+# =============================================================================
+# Memory Estimate for H200 (140GB VRAM) with FSDP FULL_SHARD (2 GPUs)
+# =============================================================================
+# Sharded model weights (14B bf16):   ~14 GB per GPU
+# LoRA adapters (rank=128):           ~0.5 GB
+# Sharded optimizer states:           ~14 GB per GPU
+# Sharded gradients:                  ~14 GB per GPU
+# Activations (batch=64, seq=8192):   ~55-70 GB
+# Safety buffer:                      ~15 GB
+# -----------------------------------------
+# Total per GPU:                      ~112-127 GB ✓ (fits in 140GB)
+# =============================================================================

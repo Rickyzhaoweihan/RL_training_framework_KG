@@ -1,0 +1,35 @@
+  127     0.002 ms      try:
+  128     0.002 ms          agent = _get_text2cypher_agent()
+  132     3.643 ms          cypher_result = agent.respond(input)
+  135  2888.193 ms          from .text_to_cypher.src.cypher_validator import validate_cypher
+  136     0.014 ms          validation = validate_cypher(cypher_result)
+  139     0.232 ms          if validation['score'] < 90:
+  161     0.003 ms              with open('log.txt', 'a') as log_file:
+  162     0.402 ms                  log_file.write(f"Query: {input}\n")
+  163     0.002 ms                  log_file.write(f"Score: {validation['score']}/100 (no refinement needed)\n")
+  164     0.002 ms                  log_file.write(f"Cypher: {cypher_result}\n")
+  165     0.001 ms                  log_file.write("##########################\n")
+  167     0.685 ms          cleaned_cypher = clean_cypher_for_json(cypher_result)
+  169     1.499 ms          session = _get_pankbase_session()
+  170     1.430 ms          response = session.post(
+  172     0.001 ms              'https://nzi5e9mb0f.execute-api.us-east-1.amazonaws.com/development/pank2-neo4j-api-development',
+  173     0.001 ms              json={'query': cleaned_cypher},
+  174     0.001 ms              timeout=60
+  177  6294.530 ms          response.raise_for_status()
+  179     0.004 ms          if not response.text.strip():
+  184     0.006 ms          if response.text.strip().startswith("Error:"):
+  189     0.003 ms          try:
+  190     0.001 ms              result = response.json()
+  195     0.020 ms              has_data = True
+  196     0.001 ms              if isinstance(result, dict):
+  197     0.001 ms                  results_value = result.get('results', '')
+  199     0.001 ms                  if isinstance(results_value, str) and results_value.strip().lower() == "no results":
+  202     0.003 ms                  elif isinstance(results_value, str) and not results_value.strip():
+  205     0.001 ms                  elif isinstance(results_value, str):
+  207     0.001 ms                      normalized = ' '.join(results_value.split())
+  209     0.013 ms                      if 'nodes, edges' in normalized.lower() and ('[], []' in normalized or '[][]' in normalized.replace(' ', '')):
+  213     0.011 ms              add_cypher_query(cleaned_cypher, returned_data=has_data)
+  215     0.001 ms              combined = {
+  216     2.362 ms                  "cypher_query": cleaned_cypher,
+  217     0.001 ms                  "api_result": result
+  219     0.038 ms              q.put((True, json.dumps(combined, ensure_ascii=False)))

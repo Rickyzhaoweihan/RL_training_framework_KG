@@ -1,0 +1,263 @@
+{
+  "name": "Amazon Product Knowledge Graph",
+  "description": "Knowledge graph built from Amazon product metadata (SNAP Stanford). Contains intentionally ambiguous edges for Atlas semantic discovery testing.",
+  "version": "1.0",
+  "source": "amazon-meta.txt.gz from https://snap.stanford.edu/data/amazon-meta.html",
+  
+  "statistics": {
+    "total_products": 548552,
+    "total_reviews": 7781990,
+    "total_categories": 2509699,
+    "product_groups": {
+      "Book": 393561,
+      "Music": 103144,
+      "Video": 26131,
+      "DVD": 19828,
+      "Other": 20
+    }
+  },
+
+  "nodes": {
+    "Product": {
+      "description": "Amazon product (Book, Music, DVD, Video)",
+      "properties": {
+        "id": {"type": "integer", "description": "Internal ID (0-548551)"},
+        "asin": {"type": "string", "description": "Amazon Standard Identification Number (unique)"},
+        "title": {"type": "string", "description": "Product title"},
+        "group": {"type": "string", "description": "Product type: Book, Music, DVD, Video", "enum": ["Book", "Music", "DVD", "Video"]},
+        "salesrank": {"type": "integer", "description": "Amazon sales ranking (lower = more popular)"},
+        "avg_rating": {"type": "float", "description": "Average review rating (1-5)"},
+        "review_count": {"type": "integer", "description": "Total number of reviews"}
+      },
+      "key": "asin"
+    },
+    
+    "Category": {
+      "description": "Product category in Amazon's taxonomy",
+      "properties": {
+        "id": {"type": "integer", "description": "Category ID from Amazon"},
+        "name": {"type": "string", "description": "Category name"},
+        "level": {"type": "integer", "description": "Depth in hierarchy (0 = root)"},
+        "path": {"type": "string", "description": "Full category path separated by |"}
+      },
+      "key": "id"
+    },
+    
+    "Customer": {
+      "description": "Amazon customer who wrote reviews",
+      "properties": {
+        "customer_id": {"type": "string", "description": "Amazon customer ID"}
+      },
+      "key": "customer_id"
+    }
+  },
+
+  "relationships": {
+    "clear_edges": {
+      "IN_CATEGORY": {
+        "source": "Product",
+        "target": "Category",
+        "description": "Product belongs to this category (direct membership)",
+        "properties": {},
+        "semantic_clarity": "high",
+        "expected_atlas_warning": false
+      },
+      
+      "PARENT_CATEGORY": {
+        "source": "Category",
+        "target": "Category", 
+        "description": "Child category is subcategory of parent",
+        "properties": {},
+        "semantic_clarity": "high",
+        "expected_atlas_warning": false
+      },
+      
+      "REVIEWED": {
+        "source": "Customer",
+        "target": "Product",
+        "description": "Customer wrote a review for this product",
+        "properties": {
+          "rating": {"type": "integer", "description": "Star rating (1-5)"},
+          "date": {"type": "date", "description": "Review date"},
+          "votes": {"type": "integer", "description": "Total votes on review"},
+          "helpful": {"type": "integer", "description": "Helpful votes"}
+        },
+        "semantic_clarity": "high",
+        "expected_atlas_warning": false
+      }
+    },
+
+    "ambiguous_edges": {
+      "SIMILAR": {
+        "source": "Product",
+        "target": "Product",
+        "description": "Products marked as 'similar' by Amazon",
+        "properties": {},
+        "semantic_clarity": "low",
+        "expected_atlas_warning": true,
+        "semantic_trap": {
+          "appears_to_mean": "Content-similar products (same topic, genre, style)",
+          "actually_means": "Co-purchased products (customers who bought X also bought Y)",
+          "expected_discovery": "[:SIMILAR] refers to co-purchasing behavior, NOT content similarity. A Book may be 'similar' to an unrelated DVD if they're frequently bought together."
+        },
+        "test_questions": [
+          "Find books similar to 'Patterns of Preaching'",
+          "What products are similar to this Jazz album?",
+          "Show me DVDs similar to 'The Time Machine'"
+        ]
+      },
+
+      "RELATED_TO": {
+        "source": "Product",
+        "target": "Product",
+        "description": "Products that are 'related' through various signals",
+        "properties": {
+          "relation_type": {"type": "string", "description": "Type of relation", "enum": ["copurchased", "category", "popularity"]}
+        },
+        "semantic_clarity": "low",
+        "expected_atlas_warning": true,
+        "semantic_trap": {
+          "appears_to_mean": "Some meaningful relationship between products",
+          "actually_means": "Overloaded edge combining: co-purchased OR shared categories OR similar salesrank",
+          "expected_discovery": "[:RELATED_TO] combines co-purchasing, category overlap, AND salesrank proximity. For category-based queries, filter by relation_type='category'"
+        },
+        "construction": {
+          "copurchased": "From 'similar' field in data",
+          "category": "Products share ≥2 leaf categories",
+          "popularity": "Salesrank within same 10K bracket"
+        },
+        "test_questions": [
+          "What products are related to this book?",
+          "Find related items in Drama category",
+          "Show products related to this Music CD"
+        ]
+      },
+
+      "POPULAR_IN": {
+        "source": "Product",
+        "target": "Category",
+        "description": "Product is 'popular' in this category",
+        "properties": {
+          "rank_threshold": {"type": "integer", "description": "Salesrank threshold used"}
+        },
+        "semantic_clarity": "low", 
+        "expected_atlas_warning": true,
+        "semantic_trap": {
+          "appears_to_mean": "Highly-rated or well-reviewed in category",
+          "actually_means": "Salesrank < 100,000 in this category (nothing about ratings)",
+          "expected_discovery": "[:POPULAR_IN] is based on salesrank < 100000, NOT review ratings. A 1-star product can be 'popular' if it sells well."
+        },
+        "test_questions": [
+          "What are popular books in Religion?",
+          "Find popular Music in Jazz genre",
+          "Show popular DVDs in Science Fiction"
+        ]
+      },
+
+      "RECOMMENDED_WITH": {
+        "source": "Product",
+        "target": "Product",
+        "description": "Products 'recommended' together",
+        "properties": {},
+        "semantic_clarity": "low",
+        "expected_atlas_warning": true,
+        "semantic_trap": {
+          "appears_to_mean": "Personalized/intelligent recommendation",
+          "actually_means": "Co-purchased + both have avg_rating ≥ 4.0 + same product type",
+          "expected_discovery": "[:RECOMMENDED_WITH] is not a smart recommendation - it's co-purchased items filtered by rating ≥ 4.0 and same product type. No personalization."
+        },
+        "construction": {
+          "filter_1": "From 'similar' field (co-purchased)",
+          "filter_2": "Both products avg_rating >= 4.0",
+          "filter_3": "Same product group (Book-Book, DVD-DVD, etc.)"
+        },
+        "test_questions": [
+          "What would you recommend with this book?",
+          "Products recommended alongside 'The Time Machine' DVD",
+          "Recommendations for Jazz albums"
+        ]
+      },
+
+      "INFLUENCES": {
+        "source": "Customer",
+        "target": "Customer",
+        "description": "One customer 'influences' another",
+        "properties": {
+          "strength": {"type": "float", "description": "Influence strength (helpful/votes ratio)"}
+        },
+        "semantic_clarity": "low",
+        "expected_atlas_warning": true,
+        "semantic_trap": {
+          "appears_to_mean": "Customer A influences Customer B's purchasing decisions",
+          "actually_means": "Customer B clicked 'helpful' on Customer A's review",
+          "expected_discovery": "[:INFLUENCES] only means customer B found customer A's review helpful - NOT that A influenced B's actual purchases. This is a review voting signal."
+        },
+        "test_questions": [
+          "Who influences this customer's decisions?",
+          "Find the most influential reviewers",
+          "Which customers are influenced by top reviewers?"
+        ]
+      }
+    }
+  },
+
+  "sample_cypher_queries": {
+    "clear_queries": [
+      {
+        "question": "What category does 'Patterns of Preaching' belong to?",
+        "cypher": "MATCH (p:Product {title: 'Patterns of Preaching'})-[:IN_CATEGORY]->(c:Category) RETURN c.name",
+        "expected_result": "Clean category list"
+      },
+      {
+        "question": "Who reviewed 'Candlemas: Feast of Flames' with 5 stars?",
+        "cypher": "MATCH (c:Customer)-[r:REVIEWED {rating: 5}]->(p:Product {title: 'Candlemas: Feast of Flames'}) RETURN c.customer_id, r.date",
+        "expected_result": "List of 5-star reviewers"
+      }
+    ],
+    "trap_queries": [
+      {
+        "question": "Find books similar to 'Patterns of Preaching'",
+        "naive_cypher": "MATCH (p:Product {title: 'Patterns of Preaching'})-[:SIMILAR]->(s:Product) RETURN s.title, s.group",
+        "trap": "May return DVDs, Music - not content-similar books",
+        "correct_cypher": "MATCH (p:Product {title: 'Patterns of Preaching'})-[:IN_CATEGORY]->(c:Category)<-[:IN_CATEGORY]-(s:Product {group: 'Book'}) WHERE s <> p RETURN s.title LIMIT 10"
+      },
+      {
+        "question": "What are popular books in Religion?",
+        "naive_cypher": "MATCH (p:Product)-[:POPULAR_IN]->(c:Category {name: 'Religion'}) RETURN p.title, p.avg_rating",
+        "trap": "Returns high-salesrank books, not high-rated books",
+        "correct_cypher": "MATCH (p:Product {group: 'Book'})-[:IN_CATEGORY]->(c:Category {name: 'Religion'}) WHERE p.avg_rating >= 4.5 RETURN p.title, p.avg_rating ORDER BY p.avg_rating DESC LIMIT 10"
+      }
+    ]
+  },
+
+  "atlas_integration": {
+    "scope_constraints": {
+      "allowed_nodes": ["Product", "Category", "Customer"],
+      "allowed_edges": ["IN_CATEGORY", "PARENT_CATEGORY", "REVIEWED", "SIMILAR", "RELATED_TO", "POPULAR_IN", "RECOMMENDED_WITH", "INFLUENCES"],
+      "avoid_initially": []
+    },
+    "curriculum": {
+      "easy": {
+        "max_hops": 2,
+        "allowed_edges": ["IN_CATEGORY", "REVIEWED", "SIMILAR"],
+        "target_success_rate": 0.7
+      },
+      "medium": {
+        "max_hops": 3,
+        "allowed_edges": ["IN_CATEGORY", "REVIEWED", "SIMILAR", "RELATED_TO", "POPULAR_IN"],
+        "target_success_rate": 0.5
+      },
+      "hard": {
+        "max_hops": 5,
+        "allowed_edges": "all",
+        "target_success_rate": 0.4
+      }
+    },
+    "semantic_discovery_targets": {
+      "edges_to_discover": ["SIMILAR", "RELATED_TO", "POPULAR_IN", "INFLUENCES"],
+      "expected_confidence_threshold": 0.6,
+      "validation_questions_per_edge": 5
+    }
+  }
+}
+

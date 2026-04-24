@@ -1,0 +1,75 @@
+=== NEW FOLDER STRUCTURE ===
+
+.
+├── data
+│   ├── processed
+│   ├── raw
+│   └── schemas
+├── docs
+│   ├── legacy
+│   ├── planning
+│   └── sft
+├── __init__.py
+├── legacy
+│   ├── claude.py
+│   ├── config.py
+│   ├── config.py.example
+│   ├── log.txt
+│   ├── main.py
+│   ├── multi_thread_workers.py
+│   ├── PankBaseAgent
+│   ├── performance_monitor.py
+│   ├── profiling_tools.py
+│   ├── prompts
+│   ├── requirements-server.txt
+│   ├── server.py
+│   ├── test_empty_results_validation.py
+│   ├── test_server.py
+│   └── utils.py
+├── logs
+│   ├── claude_log.txt
+│   ├── ignore_this.txt
+│   ├── pankbase_line_profile.txt
+│   ├── sft_training_26702443.err
+│   ├── sft_training_26702443.out
+│   ├── sft_training_26702451.err
+│   └── sft_training_26702451.out
+├── models
+│   ├── base_model
+│   ├── qwen2.5-14b
+│   └── qwen2.5-coder-14b
+├── outputs
+│   └── sft_simple_h100
+├── README.md
+├── REORGANIZATION_PLAN.md
+├── REORGANIZATION_SUMMARY.txt
+├── requirements.txt
+├── rl_implementation
+│   ├── agents
+│   ├── config
+│   ├── environments
+│   ├── __init__.py
+│   ├── README.md
+│   ├── rewards
+│   ├── training
+│   └── utils
+├── scripts
+│   ├── compare_configs.sh
+│   ├── example_usage.sh
+│   ├── sbatch
+│   └── testing
+└── sft_training
+    ├── configs
+    ├── prepare_data
+    ├── README.md
+    ├── test
+    └── train
+
+33 directories, 30 files
+
+=== FILE COUNTS ===
+Documentation files: 42
+SFT training files: 21
+RL implementation files: 7
+Legacy files: 126
+Script files: 6

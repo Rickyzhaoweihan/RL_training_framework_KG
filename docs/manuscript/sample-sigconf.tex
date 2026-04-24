@@ -1,0 +1,373 @@
+%%
+%% PanKLLM: Multi-Agent Reinforcement Learning for Biomedical Knowledge Graph Navigation
+%% KDD 2026 Submission
+%%
+%% For submission: \documentclass[sigconf, anonymous, review]{acmart}
+%% For camera-ready: \documentclass[sigconf]{acmart}
+%%
+\documentclass[sigconf, anonymous, review]{acmart}
+
+%% Additional packages
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{multirow}
+\usepackage{subcaption}
+
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information - UPDATE AFTER ACCEPTANCE
+\setcopyright{acmlicensed}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmDOI{XXXXXXX.XXXXXXX}
+
+%% Conference information - UPDATE FOR YOUR SUBMISSION
+\acmConference[KDD '26]{Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining}{August 3--7, 2026}{Toronto, ON, Canada}
+\acmISBN{978-1-4503-XXXX-X/2026/08}
+
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% Title
+\title[PanKLLM]{PanKLLM: Multi-Agent Reinforcement Learning for Biomedical Knowledge Graph Reasoning with Large Language Models}
+
+%%
+%% Authors - UPDATE WITH YOUR INFORMATION
+%% For anonymous submission, comment out author info
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Anonymous Institution}
+  \city{Anonymous City}
+  \country{Anonymous Country}
+}
+
+% \author{First Author}
+% \email{first@university.edu}
+% \orcid{0000-0000-0000-0000}
+% \affiliation{%
+%   \institution{University of Michigan}
+%   \city{Ann Arbor}
+%   \state{Michigan}
+%   \country{USA}
+% }
+
+% \author{Second Author}
+% \email{second@university.edu}
+% \affiliation{%
+%   \institution{University of Michigan}
+%   \city{Ann Arbor}
+%   \state{Michigan}
+%   \country{USA}
+% }
+
+\renewcommand{\shortauthors}{Anonymous et al.}
+
+%%
+%% Abstract
+\begin{abstract}
+Large Language Models (LLMs) have demonstrated remarkable capabilities in natural language understanding, yet their application to specialized biomedical knowledge graph reasoning remains challenging. We present PanKLLM, a novel multi-agent reinforcement learning framework for training LLMs to navigate and reason over the Pankbase biomedical knowledge graph. Our system employs two collaborative agents: a \textit{Cypher Generator} that learns to construct multi-hop graph queries, and an \textit{Orchestrator} that generates questions, evaluates retrieved data quality, and synthesizes coherent answers. We introduce an LLM-guided training controller that performs deep analysis of rollout patterns to dynamically adjust curriculum difficulty and training decisions. Through extensive experiments on pancreatic disease-related queries, we demonstrate that our approach achieves [X\%] improvement in query accuracy over baseline methods while maintaining [Y\%] execution success rate. Our analysis reveals key challenges in multi-hop query completion and data sparsity that inform future directions for knowledge graph-grounded LLM training.
+
+% TODO: Update metrics after final experiments
+\end{abstract}
+
+%%
+%% CCS Concepts - Generate at https://dl.acm.org/ccs/ccs.cfm
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10010147.10010178.10010187</concept_id>
+  <concept_desc>Computing methodologies~Knowledge representation and reasoning</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010257.10010293.10010294</concept_id>
+  <concept_desc>Computing methodologies~Neural networks</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10010147.10010257.10010258.10010259</concept_id>
+  <concept_desc>Computing methodologies~Reinforcement learning</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002951.10003317.10003347.10003350</concept_id>
+  <concept_desc>Information systems~Question answering</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Computing methodologies~Knowledge representation and reasoning}
+\ccsdesc[500]{Computing methodologies~Neural networks}
+\ccsdesc[500]{Computing methodologies~Reinforcement learning}
+\ccsdesc[300]{Information systems~Question answering}
+
+%%
+%% Keywords
+\keywords{Large Language Models, Reinforcement Learning, Knowledge Graphs, Biomedical NLP, Multi-Agent Systems, Cypher Query Generation}
+
+%%
+%% Teaser figure (optional) - uncomment if you have one
+% \begin{teaserfigure}
+%   \includegraphics[width=\textwidth]{figures/teaser}
+%   \caption{Overview of the PanKLLM multi-agent RL framework.}
+%   \Description{System architecture showing Cypher Generator and Orchestrator agents interacting with the Pankbase knowledge graph.}
+%   \label{fig:teaser}
+% \end{teaserfigure}
+
+\maketitle
+
+%% ============================================================================
+%% INTRODUCTION
+%% ============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+% TODO: Write introduction
+% Key points to cover:
+% - LLMs are powerful but struggle with structured knowledge retrieval
+% - Knowledge graphs contain rich biomedical information
+% - Gap: Training LLMs to effectively query and reason over KGs
+% - Our contribution: Multi-agent RL framework with LLM-guided training
+
+\textbf{[PLACEHOLDER: Introduction content]}
+
+The main contributions of this paper are:
+\begin{itemize}
+    \item A novel multi-agent reinforcement learning framework for training LLMs to navigate biomedical knowledge graphs
+    \item An LLM-guided training controller that performs deep rollout analysis to dynamically adjust training decisions
+    \item Comprehensive analysis of failure modes in multi-hop query generation and data synthesis
+    \item Empirical evaluation on the Pankbase knowledge graph demonstrating [X\%] improvement over baselines
+\end{itemize}
+
+%% ============================================================================
+%% RELATED WORK
+%% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+% TODO: Write related work sections
+
+\subsection{LLMs for Knowledge Graph Reasoning}
+\textbf{[PLACEHOLDER]}
+
+\subsection{Reinforcement Learning for Code/Query Generation}
+\textbf{[PLACEHOLDER]}
+
+\subsection{Multi-Agent LLM Systems}
+\textbf{[PLACEHOLDER]}
+
+%% ============================================================================
+%% METHODOLOGY
+%% ============================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Problem Formulation}
+\label{sec:problem}
+
+% TODO: Formal problem definition
+\textbf{[PLACEHOLDER: Problem formulation]}
+
+\subsection{System Architecture}
+\label{sec:architecture}
+
+% TODO: System architecture description
+% Include figure showing the two-agent system
+
+\begin{figure}[h]
+  \centering
+  % \includegraphics[width=\linewidth]{figures/architecture}
+  \caption{PanKLLM system architecture. The Cypher Generator and Orchestrator agents collaborate through iterative query refinement.}
+  \Description{Architecture diagram showing the interaction between agents.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsubsection{Cypher Generator Agent}
+\label{sec:cypher_agent}
+
+% TODO: Describe Cypher Generator
+% - Multi-step query generation
+% - Schema context injection
+% - Reward formulation
+
+\textbf{[PLACEHOLDER]}
+
+\subsubsection{Orchestrator Agent}
+\label{sec:orchestrator_agent}
+
+% TODO: Describe Orchestrator
+% - Question generation
+% - Data quality evaluation
+% - Answer synthesis
+
+\textbf{[PLACEHOLDER]}
+
+\subsection{Reward Design}
+\label{sec:rewards}
+
+% TODO: Describe reward functions
+
+\subsubsection{Cypher Reward}
+\textbf{[PLACEHOLDER]}
+
+\subsubsection{Orchestrator Reward}
+\textbf{[PLACEHOLDER]}
+
+\subsection{LLM-Guided Training Controller}
+\label{sec:controller}
+
+% TODO: Describe the deep think training controller
+% - Rollout sampling and analysis
+% - Pattern detection
+% - Dynamic training decisions
+
+\textbf{[PLACEHOLDER]}
+
+\subsection{FSDP Training Pipeline}
+\label{sec:training}
+
+% TODO: Describe distributed training setup
+% - FSDP configuration
+% - H100/L40S GPU setup
+% - Training hyperparameters
+
+\textbf{[PLACEHOLDER]}
+
+%% ============================================================================
+%% EXPERIMENTS
+%% ============================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\subsubsection{Pankbase Knowledge Graph}
+% TODO: Describe the knowledge graph
+% - Node types, relationship types
+% - Statistics
+
+\textbf{[PLACEHOLDER]}
+
+\subsubsection{Baseline Methods}
+% TODO: Describe baselines
+\textbf{[PLACEHOLDER]}
+
+\subsubsection{Evaluation Metrics}
+% TODO: Define metrics
+\textbf{[PLACEHOLDER]}
+
+\subsection{Main Results}
+\label{sec:results}
+
+% TODO: Main results table and discussion
+
+\begin{table}[h]
+  \caption{Main experimental results comparing PanKLLM with baseline methods.}
+  \label{tab:main_results}
+  \begin{tabular}{lccc}
+    \toprule
+    Method & Query Accuracy & Execution Success & Answer Quality \\
+    \midrule
+    Baseline 1 & 0.00 & 0.00 & 0.00 \\
+    Baseline 2 & 0.00 & 0.00 & 0.00 \\
+    \textbf{PanKLLM} & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{[PLACEHOLDER: Results discussion]}
+
+\subsection{Ablation Studies}
+\label{sec:ablation}
+
+% TODO: Ablation experiments
+\textbf{[PLACEHOLDER]}
+
+\subsection{Analysis of Training Dynamics}
+\label{sec:analysis}
+
+% TODO: Analysis from deep_analysis logs
+% - Training trajectory
+% - Failure mode analysis
+% - Multi-hop query challenges
+
+\textbf{[PLACEHOLDER]}
+
+%% ============================================================================
+%% DISCUSSION
+%% ============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Key Findings}
+% TODO: Summarize key findings
+\textbf{[PLACEHOLDER]}
+
+\subsection{Limitations}
+% TODO: Discuss limitations
+% - Data sparsity issues
+% - Multi-hop query truncation
+% - Schema direction errors
+
+\textbf{[PLACEHOLDER]}
+
+\subsection{Future Directions}
+% TODO: Future work
+\textbf{[PLACEHOLDER]}
+
+%% ============================================================================
+%% CONCLUSION
+%% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+% TODO: Write conclusion
+\textbf{[PLACEHOLDER]}
+
+%% ============================================================================
+%% ACKNOWLEDGMENTS
+%% ============================================================================
+\begin{acks}
+% TODO: Add acknowledgments after acceptance
+This work was supported by [funding sources]. We thank [acknowledgments].
+\end{acks}
+
+%% ============================================================================
+%% REFERENCES
+%% ============================================================================
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+%% ============================================================================
+%% APPENDIX
+%% ============================================================================
+\appendix
+
+\section{Pankbase Schema Details}
+\label{app:schema}
+
+% TODO: Add schema details
+\textbf{[PLACEHOLDER]}
+
+\section{Implementation Details}
+\label{app:implementation}
+
+% TODO: Add implementation details
+\textbf{[PLACEHOLDER]}
+
+\section{Additional Experimental Results}
+\label{app:results}
+
+% TODO: Add additional results
+\textbf{[PLACEHOLDER]}
+
+\end{document}

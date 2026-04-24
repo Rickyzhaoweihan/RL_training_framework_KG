@@ -1,0 +1,103 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Large / non-essential directories ─────────────────────────────────────────
+
+# Sibling inference project (separate repo)
+PanKagent/
+
+# Legacy code (superseded by rl_implementation/)
+legacy/
+
+# All training outputs (checkpoints, rollouts, logs)
+outputs/
+
+# Downloaded model weights
+models/
+
+# vLLM server logs
+vllm_logs/
+
+# KG binary / large data files
+KGs/neo4j_5.15.0.sif
+KGs/amazon-meta.txt
+KGs/amazon-meta.txt.gz
+KGs/neo4j_data/
+KGs/amazon_kg_sample/
+
+# ── Large file types ──────────────────────────────────────────────────────────
+*.safetensors
+*.bin
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.parquet
+*.gz
+*.tar
+*.zip
+*.sif
+
+# Large JSONL (rollouts, trajectories) but keep small ones in rl_implementation
+data/raw/*.json
+data/processed/
+outputs/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+logs/*.log
+logs/*.out
+logs/*.err
+*.log
+slurm-*.out
+
+# ── Secrets / local config ────────────────────────────────────────────────────
+.env
+config.py
+!config.py.example
+!.env.example
+
+# ── Temporary ─────────────────────────────────────────────────────────────────
+*.tmp
+*.temp
+.cache/
+/tmp/ray/
+test_small_scale.log
+REORGANIZATION_PLAN.md
+Untitled
